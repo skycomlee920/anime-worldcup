@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="애니 월드컵">
+  <meta name="theme-color" content="#0c0e14">
+  <meta name="description" content="좋아하는 애니메이션 캐릭터를 선택하는 이상형 월드컵 게임">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  
+  <!-- PWA 매니페스트 -->
+  <link rel="manifest" href="./manifest.json">
+  
+  <!-- Apple용 설정 -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%230c0e14' width='180' height='180' rx='40'/><text x='90' y='100' font-size='90' text-anchor='middle' dominant-baseline='middle' fill='%2338bdf8'>🌟</text></svg>">
+  
+  <title>애니 월드컵 - 캐릭터 이상형</title>
+  <style>
+    /* ═══════════════════════════════════════
+       CSS 변수 & 테마
+    ═══════════════════════════════════════ */
+    :root {
+      --accent: #38bdf8;
+      --accent-dim: #0ea5e9;
+      --accent-glow: rgba(56,189,248,0.18);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --transition: 0.18s cubic-bezier(.4,0,.2,1);
+    }
+
+    [data-theme="dark"] {
+      --bg:        #0c0e14;
+      --bg2:       #12151e;
+      --surface:   #181c28;
+      --surface2:  #1e2336;
+      --border:    #272d42;
+      --border2:   #313859;
+      --text:      #e8eaf4;
+      --text2:     #7880a0;
+      --text3:     #4a5070;
+      --shadow:    rgba(0,0,0,.5);
+      --card-hover:#1e2846;
+    }
+
+    [data-theme="light"] {
+      --bg:        #f0f4fb;
+      --bg2:       #e6ecf7;
+      --surface:   #ffffff;
+      --surface2:  #f5f8ff;
+      --border:    #dde3f0;
+      --border2:   #c8d2e8;
+      --text:      #1a1f35;
+      --text2:     #5a6485;
+      --text3:     #9aa3c0;
+      --shadow:    rgba(30,40,80,.10);
+      --card-hover:#eef3ff;
+    }
+
+    /* ═══════════════════════════════════════
+       기본 리셋
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      position: fixed;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), color var(--transition);
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       헤더
+    ═══════════════════════════════════════ */
+    header {
+      position: relative;
+      z-index: 100;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), border-color var(--transition);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .logo em { 
+      color: var(--accent); 
+      font-style: normal; 
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle, .install-btn {
+      width: 40px;
+      height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: all var(--transition);
+      font-size: 18px;
+      padding: 0;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-toggle:active, .install-btn:active { 
+      background: var(--surface2); 
+    }
+
+    .install-btn {
+      display: none;
+    }
+
+    .install-btn.show {
+      display: flex;
+    }
+
+    /* ═══════════════════════════════════════
+       메인
+    ═══════════════════════════════════════ */
+    main {
+      flex: 1;
+      padding: 16px 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 페이지 관리 */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeUp 0.3s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════
+       설치 배너
+    ═══════════════════════════════════════ */
+    .install-banner {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+      color: #fff;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    .install-banner.show {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .install-banner-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-banner-text {
+      font-size: 13px;
+      margin-bottom: 12px;
+      opacity: 0.95;
+    }
+
+    .install-banner-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .install-banner button {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .install-banner .btn-install {
+      background: #fff;
+      color: var(--accent);
+    }
+
+    .install-banner .btn-install:active {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+
+    .install-banner .btn-dismiss {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .install-banner .btn-dismiss:active {
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* ═══════════════════════════════════════
+       시작 화면
+    ═══════════════════════════════════════ */
+    .start-screen {
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    .start-hero {
+      font-size: 56px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 24px var(--accent));
+    }
+
+    .start-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+
+    .start-sub {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 28px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .size-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .size-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .size-btn:active:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: scale(0.95);
+    }
+
+    .size-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .size-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .size-note {
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 28px;
+      min-height: 18px;
+    }
+
+    .btn-primary {
+      padding: 14px 28px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px var(--accent-glow);
+      width: 100%;
+      margin-bottom: 12px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      opacity: 0.88;
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ═══════════════════════════════════════
+       게임 화면
+    ═══════════════════════════════════════ */
+    .game-screen {
+      animation: fadeUp 0.3s ease;
+    }
+
+    .round-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .round-label {
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .match-counter {
+      color: var(--text3);
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+      border-radius: 2px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .matchup {
+      display: grid;
+      grid-template-columns: 1fr 50px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .card:active::before {
+      opacity: 1;
+    }
+
+    .card:active:not(.bye) {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      transform: scale(0.97);
+    }
+
+    .card.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.03);
+      box-shadow: 0 8px 36px rgba(56,189,248,.4);
+    }
+
+    .card.selected::before {
+      opacity: 0;
+    }
+
+    .card.bye {
+      opacity: 0.38;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .card-img-wrap {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      transition: border-color var(--transition);
+      position: relative;
+      z-index: 1;
+    }
+
+    .card.selected .card-img-wrap {
+      border-color: rgba(255,255,255,.4);
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+      word-break: break-word;
+    }
+
+    .card.selected .card-name {
+      color: #fff;
+    }
+
+    .card-series {
+      font-size: 11px;
+      color: var(--text2);
+      position: relative;
+      z-index: 1;
+      word-break: break-word;
+    }
+
+    .card.selected .card-series {
+      color: rgba(255,255,255,.75);
+    }
+
+    .vs-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vs-text {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text3);
+    }
+
+    /* ═══════════════════════════════════════
+       결과 화면
+    ═══════════════════════════════════════ */
+    .result-screen {
+      text-align: center;
+    }
+
+    .result-trophy {
+      font-size: 72px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 30px var(--accent));
+    }
+
+    .result-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--accent);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      margin: 16px auto;
+    }
+
+    .result-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .result-name {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .result-series {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 36px;
+    }
+
+    .loser-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .loser-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .loser-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin: 0 auto 6px;
+    }
+
+    .loser-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .loser-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .loser-series {
+      font-size: 10px;
+      color: var(--text3);
+    }
+
+    /* ═══════════════════════════════════════
+       탭
+    ═══════════════════════════════════════ */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+      white-space: nowrap;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn:active {
+      opacity: 0.8;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ═══════════════════════════════════════
+       설정 화면
+    ═══════════════════════════════════════ */
+    .settings-screen {
+      animation: fadeUp 0.3s ease;
+    }
+
+    .char-count {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+    }
+
+    .warning-box {
+      background: rgba(239,68,68,0.1);
+      border: 1.5px solid rgba(239,68,68,0.5);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #ef4444;
+    }
+
+    .form-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text2);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 10px;
+      transition: all var(--transition);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23e8eaf4' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 32px;
+    }
+
+    [data-theme="light"] .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231a1f35' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    }
+
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--bg);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .upload-area:active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .upload-area input {
+      display: none;
+    }
+
+    .preview-small {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 8px;
+    }
+
+    .preview-small img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-text {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 8px;
+    }
+
+    .char-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .char-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .char-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .char-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .char-info {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .char-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .char-series {
+      font-size: 11px;
+      color: var(--text3);
+      word-break: break-word;
+    }
+
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #ef4444;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: bold;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .del-btn:active {
+      background: rgba(239,68,68,0.3);
+      transform: scale(0.92);
+    }
+
+    .btn-secondary {
+      padding: 10px 16px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+      width: 100%;
+      margin-bottom: 8px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-secondary:active {
+      background: var(--surface2);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      padding: 10px 16px;
+      background: rgba(239,68,68,0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+      width: 100%;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-danger:active {
+      background: rgba(239,68,68,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🌟</div>
+      <div><em>Anime</em> WorldCup</div>
+    </div>
+    <div class="header-right">
+      <button class="install-btn" id="install-btn" title="앱 설치">📥</button>
+      <button class="theme-toggle" id="theme-toggle" aria-label="테마 전환">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 설치 배너 -->
+    <div class="install-banner" id="install-banner">
+      <div class="install-banner-title">
+        📱 앱으로 설치하기
+      </div>
+      <div class="install-banner-text">
+        홈 화면에 추가하여 앱처럼 사용하세요!
+      </div>
+      <div class="install-banner-buttons">
+        <button class="btn-install" onclick="installApp()">설치</button>
+        <button class="btn-dismiss" onclick="dismissInstallBanner()">닫기</button>
+      </div>
+    </div>
+
+    <!-- 시작 화면 -->
+    <div id="screen-start" class="page active">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('game')">게임</button>
+        <button class="tab-btn" onclick="showTab('settings')">설정</button>
+      </div>
+
+      <div class="start-screen">
+        <div class="start-hero">🏆</div>
+        <h1 class="start-title">월드컵 시작!</h1>
+        <p class="start-sub">좋아하는 캐릭터를 선택하세요</p>
+
+        <div class="section-label">대회 규모 선택</div>
+        <div class="size-group" id="size-group"></div>
+        <div class="size-note" id="size-note"></div>
+
+        <button class="btn-primary" id="btn-start" onclick="startGame()">
+          게임 시작
+        </button>
+      </div>
+    </div>
+
+    <!-- 게임 화면 -->
+    <div id="screen-game" class="page">
+      <div class="round-info">
+        <span class="round-label" id="round-label"></span>
+        <span class="match-counter" id="match-counter"></span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="matchup">
+        <div class="card" id="card-left" onclick="pick('left')">
+          <div class="card-img-wrap" id="img-left">🎌</div>
+          <div class="card-name" id="name-left">캐릭터</div>
+          <div class="card-series" id="series-left">작품명</div>
+        </div>
+
+        <div class="vs-wrap">
+          <div class="vs-text">VS</div>
+        </div>
+
+        <div class="card" id="card-right" onclick="pick('right')">
+          <div class="card-img-wrap" id="img-right">🎌</div>
+          <div class="card-name" id="name-right">캐릭터</div>
+          <div class="card-series" id="series-right">작품명</div>
+        </div>
+      </div>
+
+      <button class="btn-secondary" onclick="resetGame()" style="margin-top: 24px;">
+        게임 종료
+      </button>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="screen-result" class="page">
+      <div class="result-screen">
+        <div class="result-trophy">👑</div>
+        <h2 style="font-size: 20px; margin-bottom: 12px;">우승자</h2>
+        <div class="result-img" id="result-img">🎌</div>
+        <h3 class="result-name" id="result-name">캐릭터</h3>
+        <p class="result-series" id="result-series">작품명</p>
+
+        <div id="losers-section" style="display: none;">
+          <div class="section-label" style="margin-top: 28px;">탈락자</div>
+          <div class="loser-grid" id="loser-grid"></div>
+        </div>
+
+        <button class="btn-primary" onclick="resetGame()">
+          🔄 다시 하기
+        </button>
+      </div>
+    </div>
+
+    <!-- 설정 화면 -->
+    <div id="screen-settings" class="page">
+      <div class="tabs">
+        <button class="tab-btn" onclick="showTab('game')">게임</button>
+        <button class="tab-btn active">설정</button>
+      </div>
+
+      <div class="settings-screen">
+        <div class="char-count" id="char-count-label">현재 0명 등록됨</div>
+        <div class="warning-box" id="warning-box" style="display: none;">
+          ⚠️ 게임을 시작하려면 최소 4명이 필요합니다.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">캐릭터 이름 *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="input-name" 
+            placeholder="예: 카지타 토리"
+            onkeypress="if(event.key==='Enter') addChar();"
+          >
+
+          <label class="form-label">출처 작품</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            id="input-series" 
+            placeholder="예: 토니카와는 귀여워"
+          >
+
+          <label class="form-label">이모지</label>
+          <select class="form-select" id="input-emoji"></select>
+
+          <label class="form-label">이미지 (선택)</label>
+          <div class="upload-area" onclick="document.getElementById('input-img').click();">
+            <div class="preview-small" id="preview-small">🖼️</div>
+            <input 
+              type="file" 
+              id="input-img" 
+              accept="image/*" 
+              onchange="previewImg(event);"
+            >
+            <div class="upload-text" id="upload-filename">
+              클릭 또는 드래그해서 업로드
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="addChar()" style="margin-top: 16px;">
+            ➕ 추가하기
+          </button>
+        </div>
+
+        <div id="registered-chars" style="display: none;">
+          <div class="section-label">등록된 캐릭터</div>
+          <div class="char-grid" id="char-grid"></div>
+        </div>
+
+        <button class="btn-danger" onclick="resetToDefault();" style="margin-bottom: 12px;">
+          기본값으로 초기화
+        </button>
+
+        <button class="btn-secondary" onclick="showTab('game');">
+          게임으로 돌아가기
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ═══════════════════════════════════════
+    // PWA 설치 처리
+    // ═══════════════════════════════════════
+    
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      dismissInstallBanner();
+      console.log('앱이 설치되었습니다');
+    });
+
+    function showInstallBanner() {
+      const banner = document.getElementById('install-banner');
+      const btn = document.getElementById('install-btn');
+      
+      if (banner) banner.classList.add('show');
+      if (btn) btn.classList.add('show');
+    }
+
+    function dismissInstallBanner() {
+      const banner = document.getElementById('install-banner');
+      const btn = document.getElementById('install-btn');
+      
+      if (banner) banner.classList.remove('show');
+      if (btn) btn.classList.remove('show');
+      localStorage.setItem('installBannerDismissed', 'true');
+    }
+
+    function installApp() {
+      if (!deferredPrompt) return;
+      
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('앱 설치 수락됨');
+        }
+        deferredPrompt = null;
+      });
+    }
+
+    // Service Worker 등록
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker 등록 완료'))
+        .catch(err => console.log('Service Worker 등록 실패:', err));
+    }
+
+    // ═══════════════════════════════════════
+    // 설정 & 상태
+    // ═══════════════════════════════════════
+
+    const DEFAULT_CHARS = [
+      { id: 1, name: '얀데레 캐릭터', series: '여러 작품', emoji: '😍' },
+      { id: 2, name: '츤데레 캐릭터', series: '여러 작품', emoji: '😤' },
+      { id: 3, name: '쿨데레 캐릭터', series: '여러 작품', emoji: '😑' },
+      { id: 4, name: '오토오토 캐릭터', series: '여러 작품', emoji: '😳' },
+    ];
+
+    const EMOJIS = ['😍', '😤', '😑', '😳', '🥰', '😎', '👑', '💕', '✨', '🌟', '💫', '🔥'];
+    const ALL_SIZES = [4, 8, 16, 32, 64, 128, 256];
+
+    let characters = [];
+    let tournamentSize = 16;
+    let pendingImg = null;
+    let round = [];
+    let matchIndex = 0;
+    let winners = [];
+    let losers = [];
+    let animating = false;
+
+    // ═══════════════════════════════════════
+    // 초기화
+    // ═══════════════════════════════════════
+
+    function init() {
+      // 테마 로드
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      updateThemeIcon(savedTheme);
+
+      // 캐릭터 로드
+      try {
+        const saved = localStorage.getItem('animeChars');
+        characters = saved ? JSON.parse(saved) : DEFAULT_CHARS.map(c => ({...c}));
+      } catch {
+        characters = DEFAULT_CHARS.map(c => ({...c}));
+      }
+
+      // 이모지 셀렉트 초기화
+      const emojiSelect = document.getElementById('input-emoji');
+      EMOJIS.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e;
+        opt.textContent = e;
+        emojiSelect.appendChild(opt);
+      });
+
+      renderStartScreen();
+      renderSettings();
+
+      // 이벤트 리스너
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+      // URL 파라미터 확인
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'settings') {
+        showTab('settings');
+      }
+    }
+
+    // ═══════════════════════════════════════
+    // 테마
+    // ═══════════════════════════════════════
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateThemeIcon(next);
+    }
+
+    function updateThemeIcon(theme) {
+      document.getElementById('theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    // ═══════════════════════════════════════
+    // 탭 & 화면 관리
+    // ═══════════════════════════════════════
+
+    function showTab(tab) {
+      ['start', 'settings'].forEach(t => {
+        document.getElementById('screen-' + t).classList.remove('active');
+      });
+      
+      if (tab === 'settings') {
+        document.getElementById('screen-settings').classList.add('active');
+      } else {
+        document.getElementById('screen-start').classList.add('active');
+      }
+    }
+
+    function showScreen(name) {
+      ['start', 'game', 'result'].forEach(s => {
+        document.getElementById('screen-' + s).classList.remove('active');
+      });
+      document.getElementById('screen-' + name).classList.add('active');
+    }
+
+    // ═══════════════════════════════════════
+    // 시작 화면
+    // ═══════════════════════════════════════
+
+    function renderStartScreen() {
+      const sg = document.getElementById('size-group');
+      sg.innerHTML = '';
+
+      ALL_SIZES.forEach(s => {
+        const possible = characters.length >= s;
+        const btn = document.createElement('button');
+        btn.className = 'size-btn' + (tournamentSize === s ? ' active' : '');
+        btn.textContent = s + '강';
+        btn.disabled = !possible;
+        btn.onclick = () => {
+          if (possible) {
+            tournamentSize = s;
+            renderStartScreen();
+          }
+        };
+        sg.appendChild(btn);
+      });
+
+      const note = document.getElementById('size-note');
+      const startBtn = document.getElementById('btn-start');
+      if (characters.length < 4) {
+        note.textContent = `⚠️ 최소 4명이 필요합니다. 현재 ${characters.length}명`;
+        startBtn.disabled = true;
+      } else {
+        note.textContent = `캐릭터 ${characters.length}명 중 ${tournamentSize}명 무작위 선발`;
+        startBtn.disabled = false;
+      }
+    }
+
+    // ═══════════════════════════════════════
+    // 게임 로직
+    // ═══════════════════════════════════════
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildBracket(pool) {
+      const rounded = [4, 8, 16, 32, 64, 128, 256].find(s => pool.length <= s) || 256;
+      const padded = [...pool];
+      while (padded.length < rounded) padded.push(null);
+      return padded;
+    }
+
+    function getRoundName(remaining) {
+      const names = {
+        2: '결승전', 4: '준결승', 8: '8강', 16: '16강',
+        32: '32강', 64: '64강', 128: '128강', 256: '256강'
+      };
+      return names[remaining] || '?강';
+    }
+
+    function makeThumb(char) {
+      if (char.img) return `<img src="${char.img}" alt="${char.name}">`;
+      return char.emoji || '🎌';
+    }
+
+    function startGame() {
+      const pool = shuffle(characters).slice(0, tournamentSize);
+      round = buildBracket(pool);
+      matchIndex = 0;
+      winners = [];
+      losers = [];
+      animating = false;
+      showScreen('game');
+      renderMatch();
+    }
+
+    function renderMatch() {
+      const pairs = [];
+      for (let i = 0; i < round.length; i += 2) pairs.push([round[i], round[i + 1]]);
+      const [left, right] = pairs[matchIndex];
+      const total = round.length / 2;
+
+      document.getElementById('round-label').textContent = getRoundName(round.length);
+      document.getElementById('match-counter').textContent = `${matchIndex + 1} / ${total}`;
+      document.getElementById('progress-fill').style.width = `${(matchIndex / total) * 100}%`;
+      setCard('left', left);
+      setCard('right', right);
+    }
+
+    function setCard(side, char) {
+      const card = document.getElementById('card-' + side);
+      const imgWrap = document.getElementById('img-' + side);
+      card.classList.remove('selected', 'bye');
+
+      if (!char) {
+        imgWrap.innerHTML = '🚀';
+        document.getElementById('name-' + side).textContent = '부전승';
+        document.getElementById('series-' + side).textContent = '자동 진출';
+        card.classList.add('bye');
+      } else {
+        imgWrap.innerHTML = makeThumb(char);
+        document.getElementById('name-' + side).textContent = char.name;
+        document.getElementById('series-' + side).textContent = char.series;
+      }
+    }
+
+    function pick(side) {
+      if (animating) return;
+      
+      const pairs = [];
+      for (let i = 0; i < round.length; i += 2) pairs.push([round[i], round[i + 1]]);
+      const [left, right] = pairs[matchIndex];
+      if (!right && side === 'right') return;
+
+      const winner = side === 'left' ? left : right;
+      const loser = side === 'left' ? right : left;
+
+      animating = true;
+      document.getElementById('card-' + side).classList.add('selected');
+
+      setTimeout(() => {
+        winners.push(winner);
+        if (loser) losers.push(loser);
+
+        const total = round.length / 2;
+        const nextIdx = matchIndex + 1;
+
+        if (nextIdx >= total) {
+          const nextRound = winners.slice(winners.length - total);
+          if (nextRound.length === 1) {
+            showResult(nextRound[0]);
+          } else {
+            round = nextRound;
+            matchIndex = 0;
+            winners = winners.slice(0, winners.length - total);
+            animating = false;
+            renderMatch();
+          }
+        } else {
+          matchIndex = nextIdx;
+          animating = false;
+          renderMatch();
+        }
+      }, 320);
+    }
+
+    function showResult(champion) {
+      const ri = document.getElementById('result-img');
+      ri.innerHTML = makeThumb(champion);
+      document.getElementById('result-name').textContent = champion.name;
+      document.getElementById('result-series').textContent = champion.series;
+
+      const grid = document.getElementById('loser-grid');
+      grid.innerHTML = '';
+      [...losers].reverse().forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'loser-card';
+        div.innerHTML = `
+          <div class="loser-img">${makeThumb(c)}</div>
+          <div class="loser-name">${c.name}</div>
+          <div class="loser-series">${c.series}</div>`;
+        grid.appendChild(div);
+      });
+
+      if (losers.length > 0) {
+        document.getElementById('losers-section').style.display = 'block';
+      }
+
+      showScreen('result');
+      animating = false;
+    }
+
+    function resetGame() {
+      showScreen('start');
+      renderStartScreen();
+    }
+
+    // ═══════════════════════════════════════
+    // 설정
+    // ═══════════════════════════════════════
+
+    function saveChars() {
+      localStorage.setItem('animeChars', JSON.stringify(characters));
+    }
+
+    function previewImg(e) {
+      const file = e.target.files[0];
+      if (!file) {
+        pendingImg = null;
+        document.getElementById('preview-small').innerHTML = '🖼️';
+        document.getElementById('upload-filename').textContent = '클릭 또는 드래그해서 업로드';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingImg = ev.target.result;
+        const ps = document.getElementById('preview-small');
+        ps.innerHTML = `<img src="${pendingImg}" alt="미리보기">`;
+        document.getElementById('upload-filename').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addChar() {
+      const name = document.getElementById('input-name').value.trim();
+      if (!name) {
+        document.getElementById('input-name').focus();
+        return;
+      }
+      const series = document.getElementById('input-series').value.trim() || '미분류';
+      const emoji = document.getElementById('input-emoji').value;
+      
+      characters.push({ id: Date.now(), name, series, emoji, img: pendingImg });
+      saveChars();
+      
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-series').value = '';
+      pendingImg = null;
+      document.getElementById('input-img').value = '';
+      document.getElementById('preview-small').innerHTML = '🖼️';
+      document.getElementById('upload-filename').textContent = '클릭 또는 드래그해서 업로드';
+      
+      renderSettings();
+      renderStartScreen();
+    }
+
+    function deleteChar(id) {
+      characters = characters.filter(c => c.id !== id);
+      saveChars();
+      renderSettings();
+      renderStartScreen();
+    }
+
+    function resetToDefault() {
+      if (!confirm('캐릭터 목록을 기본값으로 초기화할까요?')) return;
+      characters = DEFAULT_CHARS.map(c => ({...c}));
+      saveChars();
+      renderSettings();
+      renderStartScreen();
+    }
+
+    function renderSettings() {
+      document.getElementById('char-count-label').textContent = `현재 ${characters.length}명 등록됨`;
+      document.getElementById('warning-box').style.display = characters.length < 4 ? 'block' : 'none';
+      document.getElementById('registered-chars').style.display = characters.length > 0 ? 'block' : 'none';
+
+      const grid = document.getElementById('char-grid');
+      grid.innerHTML = '';
+      characters.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'char-item';
+        div.innerHTML = `
+          <div class="char-thumb">${makeThumb(c)}</div>
+          <div class="char-info">
+            <div class="char-name">${c.name}</div>
+            <div class="char-series">${c.series}</div>
+          </div>
+          <button class="del-btn" onclick="deleteChar(${c.id})" title="삭제">✕</button>`;
+        grid.appendChild(div);
+      });
+    }
+
+    // 초기화
+    init();
+  </script>
+</body>
+</html>
